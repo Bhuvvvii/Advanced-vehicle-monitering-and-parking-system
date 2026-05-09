@@ -1,0 +1,292 @@
+TwoWheelerTheftDetection/
+│
+├── src/
+│   ├── Main.java
+│   ├── MQTTHandler.java
+│   ├── TheftDetector.java
+│   ├── GPSData.java
+│   ├── AlertService.java
+│   ├── VehicleStatus.java
+│   └── DatabaseManager.java
+│
+├── lib/
+│
+└── pom.xml
+<dependencies>
+
+    <!-- MQTT -->
+    <dependency>
+        <groupId>org.eclipse.paho</groupId>
+        <artifactId>org.eclipse.paho.client.mqttv3</artifactId>
+        <version>1.2.5</version>
+    </dependency>
+
+    <!-- JSON -->
+    <dependency>
+        <groupId>org.json</groupId>
+        <artifactId>json</artifactId>
+        <version>20240303</version>
+    </dependency>
+
+    <!-- MySQL -->
+    <dependency>
+        <groupId>mysql</groupId>
+        <artifactId>mysql-connector-java</artifactId>
+        <version>8.0.33</version>
+    </dependency>
+
+</dependencies>
+public class Main {
+
+    public static void main(String[] args) {
+
+        System.out.println("=================================");
+        System.out.println(" TWO WHEELER THEFT DETECTION ");
+        System.out.println("=================================");
+
+        MQTTHandler mqttHandler = new MQTTHandler();
+
+        mqttHandler.start();
+
+    }
+}
+public class GPSData {
+
+    private double latitude;
+    private double longitude;
+
+    public GPSData(double latitude, double longitude) {
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }
+
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    @Override
+    public String toString() {
+        return "Latitude: " + latitude +
+               ", Longitude: " + longitude;
+    }
+}
+public class VehicleStatus {
+
+    private boolean vibrationDetected;
+    private boolean ignitionOn;
+    private GPSData gpsData;
+
+    public VehicleStatus(
+            boolean vibrationDetected,
+            boolean ignitionOn,
+            GPSData gpsData) {
+
+        this.vibrationDetected = vibrationDetected;
+        this.ignitionOn = ignitionOn;
+        this.gpsData = gpsData;
+    }
+
+    public boolean isVibrationDetected() {
+        return vibrationDetected;
+    }
+
+    public boolean isIgnitionOn() {
+        return ignitionOn;
+    }
+
+    public GPSData getGpsData() {
+        return gpsData;
+    }
+
+}
+public class AlertService {
+
+    public static void sendAlert(VehicleStatus status) {
+
+        System.out.println("\n==============================");
+        System.out.println(" THEFT ALERT ");
+        System.out.println("==============================");
+
+        System.out.println(
+            "Unauthorized Movement Detected!");
+
+        System.out.println(status.getGpsData());
+
+        String googleMapLink =
+                "https://maps.google.com/?q=" +
+                status.getGpsData().getLatitude()
+                + "," +
+                status.getGpsData().getLongitude();
+
+        System.out.println("TRACK VEHICLE:");
+        System.out.println(googleMapLink);
+
+        System.out.println("==============================\n");
+    }
+}
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+
+public class DatabaseManager {
+
+    private static final String URL =
+            "jdbc:mysql://localhost:3306/theftdb";
+
+    private static final String USER = "root";
+    private static final String PASSWORD = "password";
+
+    public static void saveEvent(VehicleStatus status) {
+
+        try {
+
+            Connection conn =
+                    DriverManager.getConnection(
+                            URL,
+                            USER,
+                            PASSWORD);
+
+            String sql =
+                    "INSERT INTO theft_events " +
+                    "(latitude, longitude, vibration) " +
+                    "VALUES (?, ?, ?)";
+
+            PreparedStatement stmt =
+                    conn.prepareStatement(sql);
+
+            stmt.setDouble(
+                    1,
+                    status.getGpsData().getLatitude());
+
+            stmt.setDouble(
+                    2,
+                    status.getGpsData().getLongitude());
+
+            stmt.setBoolean(
+                    3,
+                    status.isVibrationDetected());
+
+            stmt.executeUpdate();
+
+            System.out.println("Event Stored in Database");
+
+            conn.close();
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+    }
+}
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+
+public class DatabaseManager {
+
+    private static final String URL =
+            "jdbc:mysql://localhost:3306/theftdb";
+
+    private static final String USER = "root";
+    private static final String PASSWORD = "password";
+
+    public static void saveEvent(VehicleStatus status) {
+
+        try {
+
+            Connection conn =
+                    DriverManager.getConnection(
+                            URL,
+                            USER,
+                            PASSWORD);
+
+            String sql =
+                    "INSERT INTO theft_events " +
+                    "(latitude, longitude, vibration) " +
+                    "VALUES (?, ?, ?)";
+
+            PreparedStatement stmt =
+                    conn.prepareStatement(sql);
+
+            stmt.setDouble(
+                    1,
+                    status.getGpsData().getLatitude());
+
+            stmt.setDouble(
+                    2,
+                    status.getGpsData().getLongitude());
+
+            stmt.setBoolean(
+                    3,
+                    status.isVibrationDetected());
+
+            stmt.executeUpdate();
+
+            System.out.println("Event Stored in Database");
+
+            conn.close();
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+    }
+}
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+
+public class DatabaseManager {
+
+    private static final String URL =
+            "jdbc:mysql://localhost:3306/theftdb";
+
+    private static final String USER = "root";
+    private static final String PASSWORD = "password";
+
+    public static void saveEvent(VehicleStatus status) {
+
+        try {
+
+            Connection conn =
+                    DriverManager.getConnection(
+                            URL,
+                            USER,
+                            PASSWORD);
+
+            String sql =
+                    "INSERT INTO theft_events " +
+                    "(latitude, longitude, vibration) " +
+                    "VALUES (?, ?, ?)";
+
+            PreparedStatement stmt =
+                    conn.prepareStatement(sql);
+
+            stmt.setDouble(
+                    1,
+                    status.getGpsData().getLatitude());
+
+            stmt.setDouble(
+                    2,
+                    status.getGpsData().getLongitude());
+
+            stmt.setBoolean(
+                    3,
+                    status.isVibrationDetected());
+
+            stmt.executeUpdate();
+
+            System.out.println("Event Stored in Database");
+
+            conn.close();
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+    }
+}
